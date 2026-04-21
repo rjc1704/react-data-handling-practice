@@ -19,37 +19,33 @@ function Practice9() {
   )
 }
 
-// ─────────────────────────────────────────────
-// 문제 1: 로딩 state + try/finally 패턴
-// ─────────────────────────────────────────────
-// 데이터를 불러오는 동안 "로딩 중..." 문구를 표시하고, 로딩 해제는 반드시 finally에서 하세요.
-// (try 블록 안에서만 setIsLoading(false)를 하면 에러 발생 시 영원히 로딩 중 상태에 빠집니다.)
-// ─────────────────────────────────────────────
 function Problem1() {
   const [users, setUsers] = useState([])
   const [isLoading, setIsLoading] = useState(true)
 
+  // ✅ 정답: try/finally로 감싸 성공/실패 상관없이 로딩 해제
   useEffect(() => {
     async function load() {
-      // TODO 1-1: try/finally 구조로 감싸세요.
-      //   - try: fetch로 /users를 가져와 setUsers에 저장
-      //   - finally: setIsLoading(false)로 로딩 해제
-      // URL: https://jsonplaceholder.typicode.com/users
-      const res = await fetch('https://jsonplaceholder.typicode.com/users')
-      const data = await res.json()
-      setUsers(data)
-      setIsLoading(false)
+      try {
+        const res = await fetch('https://jsonplaceholder.typicode.com/users')
+        const data = await res.json()
+        setUsers(data)
+      } finally {
+        setIsLoading(false)
+      }
     }
     load()
   }, [])
 
-  // TODO 1-2: isLoading이 true일 때 <div>⏳ 로딩 중...</div>을 early return 하세요.
-  // HINT: if (isLoading) return <div className="exercise">⏳ 로딩 중...</div>
+  // ✅ 정답: 로딩 중엔 early return
+  if (isLoading) {
+    return <div className="exercise">⏳ 로딩 중...</div>
+  }
 
   return (
     <div className="exercise">
       <h3>문제 1: 로딩 중 표시하기 (try/finally)</h3>
-      <p>데이터를 받는 동안 "로딩 중..." 메시지를 표시하고, try/finally로 로딩 상태를 안전하게 해제하세요.</p>
+      <p>데이터를 받는 동안 "로딩 중..." 메시지를 표시합니다.</p>
 
       <ul className="practice-list">
         {users.map((user) => (
@@ -61,18 +57,12 @@ function Problem1() {
       </ul>
 
       <p className="expected">
-        기대 결과: 페이지 진입 시 "⏳ 로딩 중..."이 먼저 보이고, 응답이 도착하면 사용자 10명이 표시됩니다.
+        기대 결과: 페이지 진입 시 "⏳ 로딩 중..."이 먼저 보인 뒤, 사용자 10명이 표시됩니다.
       </p>
     </div>
   )
 }
 
-// ─────────────────────────────────────────────
-// 문제 2: response.ok 체크 + 에러 state
-// ─────────────────────────────────────────────
-// fetch는 404/500을 에러로 취급하지 않습니다! 반드시 response.ok를 확인해 직접 throw 하세요.
-// 아래에서는 "정상 URL"과 "잘못된 URL"을 버튼으로 전환하며 에러 처리를 체험합니다.
-// ─────────────────────────────────────────────
 function Problem2() {
   const [useValidUrl, setUseValidUrl] = useState(true)
   const [post, setPost] = useState(null)
@@ -89,13 +79,16 @@ function Problem2() {
 
         const res = await fetch(url)
 
-        // TODO 2-1: res.ok가 false이면 throw new Error(...)로 에러를 던지세요.
-        //   HINT: if (!res.ok) throw new Error(`요청 실패 (status: ${res.status})`)
+        // ✅ 정답: fetch는 4xx/5xx를 에러로 취급 안 함 → res.ok 체크 후 직접 throw
+        if (!res.ok) {
+          throw new Error(`요청 실패 (status: ${res.status})`)
+        }
 
         const data = await res.json()
         setPost(data)
       } catch (err) {
-        // TODO 2-2: err.message를 setError에 저장해서 아래 에러 UI가 보이게 하세요.
+        // ✅ 정답: err.message를 state에 저장
+        setError(err.message)
       }
     }
     load()
@@ -104,9 +97,7 @@ function Problem2() {
   return (
     <div className="exercise">
       <h3>문제 2: 잘못된 URL에서 response.ok 체크하기</h3>
-      <p>
-        "정상 URL"에서는 1번 게시글을 보여주고, "잘못된 URL"로 전환하면 에러 메시지가 표시돼야 합니다.
-      </p>
+      <p>"정상 URL"에서는 1번 게시글을 보여주고, "잘못된 URL"로 전환하면 에러 메시지가 표시돼야 합니다.</p>
 
       <div className="toolbar">
         <button
@@ -146,13 +137,8 @@ function Problem2() {
   )
 }
 
-// ─────────────────────────────────────────────
-// 문제 3: 4단계 렌더링 (로딩 / 에러 / 빈 / 정상)
-// ─────────────────────────────────────────────
-// 실무 표준 패턴입니다. early return 순서는: ① 로딩 ② 에러 ③ 빈 데이터 ④ 정상
-// ─────────────────────────────────────────────
 function Problem3() {
-  const [mode, setMode] = useState('success') // 'success' | 'error' | 'empty'
+  const [mode, setMode] = useState('success')
   const [posts, setPosts] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -183,7 +169,7 @@ function Problem3() {
   return (
     <div className="exercise">
       <h3>문제 3: 4단계 early return 완성하기</h3>
-      <p>버튼으로 시나리오를 전환해 보세요. 아래 Content 영역에서 4단계 early return을 구현하세요.</p>
+      <p>버튼으로 시나리오를 전환해 보세요. Content 영역에서 4단계 early return을 구현했습니다.</p>
 
       <div className="toolbar">
         <button
@@ -209,39 +195,49 @@ function Problem3() {
       <Content posts={posts} isLoading={isLoading} error={error} />
 
       <p className="expected">
-        기대 결과:
-        <br />- 정상: 5개 게시글 표시
-        <br />- 에러: "⚠️ 요청 실패..." 메시지
-        <br />- 빈 데이터: "📭 게시글이 없습니다" 메시지
-        <br />- 전환 시 먼저 "⏳ 로딩 중..." 이 잠깐 보여야 함.
+        기대 결과: 정상/에러/빈 데이터에 따라 서로 다른 메시지가 표시되며, 전환 시 "⏳ 로딩 중..."이 잠깐 보입니다.
       </p>
     </div>
   )
 }
 
+// ✅ 정답: 순서대로 early return — 로딩 → 에러 → 빈 → 정상
 function Content({ posts, isLoading, error }) {
-  // TODO 3-1: isLoading이 true이면 <p>⏳ 로딩 중...</p>을 return 하세요.
-  // TODO 3-2: error가 있으면 <p>⚠️ {error}</p>를 return 하세요.
-  // TODO 3-3: posts.length === 0이면 <p>📭 게시글이 없습니다</p>를 return 하세요.
-  // TODO 3-4: 마지막으로 posts를 ul > li로 렌더링 하세요.
+  if (isLoading) return <p>⏳ 로딩 중...</p>
+  if (error) return <p style={{ color: 'crimson' }}>⚠️ {error}</p>
+  if (posts.length === 0) return <p>📭 게시글이 없습니다</p>
 
-  return <p style={{ color: 'var(--accent)' }}>TODO: Content를 완성하세요.</p>
+  return (
+    <ul className="practice-list">
+      {posts.map((post) => (
+        <li key={post.id}>
+          <span>
+            <strong>#{post.id}</strong> {post.title}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
 }
 
-// ─────────────────────────────────────────────
-// 문제 4: 버튼 연타 방지 (disabled)
-// ─────────────────────────────────────────────
-// 네트워크 요청이 진행 중일 때는 버튼을 disabled 처리해서 중복 요청을 막으세요.
-// ─────────────────────────────────────────────
 function Problem4() {
   const [users, setUsers] = useState([])
   const [isLoading, setIsLoading] = useState(false)
 
+  // ✅ 정답: try/finally로 로딩 flag 관리, 시작 시 true / 끝에서 false
   async function loadUsers() {
-    // TODO 4-1: 시작 시 setIsLoading(true), 끝(finally)에서 setIsLoading(false) 하세요.
-    // TODO 4-2: try 안에서 fetch('https://jsonplaceholder.typicode.com/users?_limit=5')
-    //            → json() → setUsers
-    // (일부러 약간의 지연을 만들고 싶다면 await new Promise(r => setTimeout(r, 800)) 추가)
+    setIsLoading(true)
+    try {
+      const res = await fetch(
+        'https://jsonplaceholder.typicode.com/users?_limit=5',
+      )
+      const data = await res.json()
+      // 일부러 약간의 지연으로 로딩 체감을 늘림
+      await new Promise((r) => setTimeout(r, 600))
+      setUsers(data)
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
@@ -252,11 +248,10 @@ function Problem4() {
       </p>
 
       <div className="toolbar">
-        {/* TODO 4-3: 버튼에 disabled={isLoading}과, 로딩 중엔 "불러오는 중..."으로 바뀌도록 작성하세요. */}
-        {/* HINT: <button onClick={loadUsers} disabled={isLoading}>
-                     {isLoading ? '불러오는 중...' : '사용자 불러오기'}
-                 </button> */}
-        <button onClick={loadUsers}>사용자 불러오기</button>
+        {/* ✅ 정답: disabled로 중복 요청 방지 + 문구 전환 */}
+        <button onClick={loadUsers} disabled={isLoading}>
+          {isLoading ? '불러오는 중...' : '사용자 불러오기'}
+        </button>
       </div>
 
       <ul className="practice-list">
@@ -268,7 +263,7 @@ function Problem4() {
       </ul>
 
       <p className="expected">
-        기대 결과: 버튼 클릭 시 "불러오는 중..."으로 바뀌며 비활성화되고, 응답 도착 후에야 다시 활성화됩니다.
+        기대 결과: 버튼 클릭 시 "불러오는 중..."으로 바뀌며 비활성화되고, 응답 도착 후 다시 활성화됩니다.
       </p>
     </div>
   )

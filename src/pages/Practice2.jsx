@@ -19,12 +19,6 @@ function Practice2() {
   )
 }
 
-// ─────────────────────────────────────────────
-// 문제 1: 기본 삭제 기능 만들기
-// ─────────────────────────────────────────────
-// "삭제"는 "id가 다른 것만 남긴다"는 발상 전환이 필요합니다.
-// filter는 원본을 바꾸지 않으므로 결과를 바로 setState에 넣으면 됩니다.
-// ─────────────────────────────────────────────
 function Problem1() {
   const [todos, setTodos] = useState([
     { id: 1, text: '운동하기' },
@@ -33,12 +27,9 @@ function Problem1() {
     { id: 4, text: '설거지하기' },
   ])
 
-  // TODO 1-1: deleteTodo(id) 함수를 작성하세요.
-  //   - filter로 "id가 인자와 다른 것만 남긴" 새 배열을 만들고
-  //   - setTodos에 그대로 넘겨 주세요.
-  // HINT: todos.filter(todo => todo.id !== id)
+  // ✅ 정답: "id가 다른 것만 남긴다"는 발상 전환. filter는 원본을 바꾸지 않으므로 결과를 바로 setState
   function deleteTodo(id) {
-    // 여기에 구현하세요
+    setTodos(todos.filter((todo) => todo.id !== id))
   }
 
   return (
@@ -50,9 +41,8 @@ function Problem1() {
         {todos.map((todo) => (
           <li key={todo.id}>
             <span>{todo.text}</span>
-            {/* TODO 1-2: 아래 버튼 onClick에서 deleteTodo(todo.id)를 호출하세요. */}
-            {/* HINT: 매개변수를 전달할 땐 () => deleteTodo(todo.id) 처럼 화살표 함수로 감쌉니다. */}
-            <button>삭제</button>
+            {/* ✅ 정답: 매개변수를 넘길 땐 화살표 함수로 감싸야 렌더링 즉시 실행되지 않음 */}
+            <button onClick={() => deleteTodo(todo.id)}>삭제</button>
           </li>
         ))}
       </ul>
@@ -64,11 +54,6 @@ function Problem1() {
   )
 }
 
-// ─────────────────────────────────────────────
-// 문제 2: 삭제 확인 창 추가
-// ─────────────────────────────────────────────
-// 사용자 실수를 방지하기 위해 window.confirm으로 한 번 더 묻습니다.
-// ─────────────────────────────────────────────
 function Problem2() {
   const [products, setProducts] = useState([
     { id: 1, name: '노트북', price: 1200000 },
@@ -76,11 +61,11 @@ function Problem2() {
     { id: 3, name: '키보드', price: 80000 },
   ])
 
-  // TODO 2-1: deleteProduct(id, name) 함수를 작성하세요.
-  //   - window.confirm(`${name}을(를) 삭제하시겠습니까?`)의 반환값이 true일 때만
-  //   - filter로 products를 갱신하세요.
+  // ✅ 정답: window.confirm이 true를 반환할 때만 filter 실행
   function deleteProduct(id, name) {
-    // 여기에 구현하세요
+    if (window.confirm(`${name}을(를) 삭제하시겠습니까?`)) {
+      setProducts(products.filter((product) => product.id !== id))
+    }
   }
 
   return (
@@ -94,8 +79,9 @@ function Problem2() {
             <span>
               {product.name} — {product.price.toLocaleString()}원
             </span>
-            {/* TODO 2-2: onClick에서 deleteProduct(product.id, product.name)을 호출하세요. */}
-            <button>삭제</button>
+            <button onClick={() => deleteProduct(product.id, product.name)}>
+              삭제
+            </button>
           </li>
         ))}
       </ul>
@@ -107,11 +93,6 @@ function Problem2() {
   )
 }
 
-// ─────────────────────────────────────────────
-// 문제 3: 완료된 항목 일괄 삭제
-// ─────────────────────────────────────────────
-// "done이 true인 것들을 없애자" = "done이 false인 것만 남기자"
-// ─────────────────────────────────────────────
 function Problem3() {
   const [todos, setTodos] = useState([
     { id: 1, text: '운동하기', done: true },
@@ -129,11 +110,9 @@ function Problem3() {
     )
   }
 
-  // TODO 3-1: deleteCompleted 함수를 작성하세요.
-  //   - done이 false인 항목만 남기도록 filter를 사용하세요.
-  // HINT: todos.filter(todo => !todo.done)
+  // ✅ 정답: done이 false인 것만 "남긴다" → done이 true인 항목이 자동 제거됨
   function deleteCompleted() {
-    // 여기에 구현하세요
+    setTodos(todos.filter((todo) => !todo.done))
   }
 
   return (
@@ -142,8 +121,8 @@ function Problem3() {
       <p>체크박스로 완료 상태를 토글한 뒤, "완료된 항목 삭제" 버튼으로 모든 완료 항목을 한 번에 지우세요.</p>
 
       <div className="toolbar">
-        {/* TODO 3-2: 아래 버튼 onClick에서 deleteCompleted를 연결하세요. */}
-        <button>완료된 항목 삭제</button>
+        {/* ✅ 정답: 일괄 삭제는 매개변수 없으므로 함수 참조 바로 전달 */}
+        <button onClick={deleteCompleted}>완료된 항목 삭제</button>
       </div>
 
       <ul className="practice-list">
@@ -170,12 +149,6 @@ function Problem3() {
   )
 }
 
-// ─────────────────────────────────────────────
-// 문제 4: 렌더링 시점 필터링 (State를 바꾸지 않기)
-// ─────────────────────────────────────────────
-// "카테고리별 보기"처럼 원본 데이터를 지우지 않고 화면만 걸러내는 경우에는
-// setState를 하면 안 됩니다. 대신 렌더링 시점에 filter를 계산하세요.
-// ─────────────────────────────────────────────
 function Problem4() {
   const [products] = useState([
     { id: 1, name: '노트북', price: 1200000, category: '전자기기' },
@@ -186,12 +159,11 @@ function Problem4() {
   ])
   const [filter, setFilter] = useState('all')
 
-  // TODO 4-1: filteredProducts를 렌더링 시점에 계산하세요.
-  //   - filter === 'all'  → products 전체
-  //   - 그 외 → product.category === filter 인 것만
-  // HINT: const filteredProducts = products.filter(p => filter === 'all' || p.category === filter)
-  // ⚠️ 주의: 이 값은 state가 아니라 "계산된 값(파생 상태)"입니다. useState 사용 금지!
-  const filteredProducts = [] // 이 줄을 수정하세요
+  // ✅ 정답: 원본 products는 그대로 두고, 렌더링 시점에 filter 결과를 계산
+  //   useState로 만들면 filter/products가 동기화되지 않을 수 있어 버그의 원인이 됩니다.
+  const filteredProducts = products.filter(
+    (p) => filter === 'all' || p.category === filter,
+  )
 
   return (
     <div className="exercise">
@@ -201,15 +173,16 @@ function Problem4() {
       </p>
 
       <div className="toolbar">
-        {/* TODO 4-2: 각 버튼을 눌렀을 때 setFilter로 필터값을 바꾸고,
-                     현재 filter와 같으면 className="active"를 적용하세요. */}
-        <button
-          className={filter === 'all' ? 'active' : ''}
-          onClick={() => setFilter('all')}
-        >
-          전체
-        </button>
-        {/* TODO 4-3: '전자기기', '의류', '식품' 버튼을 동일한 패턴으로 추가하세요. */}
+        {/* ✅ 정답: 같은 패턴으로 카테고리 버튼 4종 제공 */}
+        {['all', '전자기기', '의류', '식품'].map((value) => (
+          <button
+            key={value}
+            className={filter === value ? 'active' : ''}
+            onClick={() => setFilter(value)}
+          >
+            {value === 'all' ? '전체' : value}
+          </button>
+        ))}
       </div>
 
       <ul className="practice-list">

@@ -19,11 +19,6 @@ function Practice3() {
   )
 }
 
-// ─────────────────────────────────────────────
-// 문제 1: 삼항 연산자 — 둘 중 하나 보여주기
-// ─────────────────────────────────────────────
-// "A 아니면 B"는 삼항 연산자 ? : 로 표현합니다.
-// ─────────────────────────────────────────────
 function Problem1() {
   const [isLoggedIn, setIsLoggedIn] = useState(false)
 
@@ -36,15 +31,17 @@ function Problem1() {
       </p>
 
       <div className="practice-card" style={{ marginBottom: 12 }}>
-        {/* TODO 1-1: isLoggedIn 값에 따라 메시지를 삼항 연산자로 분기하세요. */}
-        {/* HINT: {isLoggedIn ? '환영합니다!' : '로그인이 필요합니다'} */}
-        <p>{/* 여기에 조건부 메시지 */}</p>
+        {/* ✅ 정답: 삼항 연산자로 메시지 분기 */}
+        <p>{isLoggedIn ? '환영합니다!' : '로그인이 필요합니다'}</p>
       </div>
 
       <div>
-        {/* TODO 1-2: isLoggedIn 값에 따라 "로그아웃" / "로그인" 버튼을 삼항 연산자로 렌더링하세요. */}
-        {/* HINT: 버튼 클릭 시 setIsLoggedIn(!isLoggedIn)으로 상태를 토글하세요. */}
-        {/* 여기에 조건부 버튼 */}
+        {/* ✅ 정답: 삼항 연산자로 버튼 분기 + 클릭 시 상태 토글 */}
+        {isLoggedIn ? (
+          <button onClick={() => setIsLoggedIn(false)}>로그아웃</button>
+        ) : (
+          <button onClick={() => setIsLoggedIn(true)}>로그인</button>
+        )}
       </div>
 
       <p className="expected">
@@ -54,12 +51,6 @@ function Problem1() {
   )
 }
 
-// ─────────────────────────────────────────────
-// 문제 2: && 연산자 — "있을 때만" 보여주기 (0 함정 주의!)
-// ─────────────────────────────────────────────
-// {count && <Badge />} 처럼 쓰면, count가 0일 때 화면에 숫자 "0"이 찍힙니다.
-// && 왼쪽에는 반드시 "boolean"이 오도록 `count > 0` 식으로 명시적 비교를 쓰세요.
-// ─────────────────────────────────────────────
 function Problem2() {
   const [count, setCount] = useState(0)
 
@@ -79,30 +70,23 @@ function Problem2() {
 
       <div className="practice-card">
         <span>알림</span>
-        {/* TODO 2-1: count가 0보다 클 때만 <span className="badge">{count}</span>을 표시하세요. */}
-        {/* HINT: {count > 0 && <span className="badge">{count}</span>} */}
-        {/* ❌ 잘못된 예: {count && <span className="badge">{count}</span>}  → count가 0일 때 "0"이 찍힙니다. */}
-        {/* 여기에 조건부 뱃지 */}
+        {/* ✅ 정답: count > 0 명시적 boolean 비교로 0 함정 회피 */}
+        {count > 0 && <span className="badge">{count}</span>}
       </div>
 
       <p className="expected">
-        기대 결과: count가 1 이상일 때만 숫자 뱃지가 보이고, 0일 때는 뱃지 자체가 숨겨집니다. ("0" 글자도 보이면 안 됩니다)
+        기대 결과: count가 1 이상일 때만 숫자 뱃지가 보이고, 0일 때는 뱃지 자체가 숨겨집니다.
       </p>
     </div>
   )
 }
 
-// ─────────────────────────────────────────────
-// 문제 3: early return — 예외 먼저 처리, 정상 케이스는 뒤로
-// ─────────────────────────────────────────────
-// 조건이 많으면 JSX 안에 삼항을 중첩하지 말고, 함수 첫머리에서 early return 하세요.
-// ─────────────────────────────────────────────
 function Problem3() {
   const [userIndex, setUserIndex] = useState(0)
   const users = [
-    null, // 0: 사용자 없음
-    { name: '홍길동', email: 'hong@example.com', isActive: true }, // 1: 정상
-    { name: '김철수', email: 'kim@example.com', isActive: false }, // 2: 비활성
+    null,
+    { name: '홍길동', email: 'hong@example.com', isActive: true },
+    { name: '김철수', email: 'kim@example.com', isActive: false },
   ]
   const user = users[userIndex]
 
@@ -139,33 +123,30 @@ function Problem3() {
       </div>
 
       <p className="expected">
-        기대 결과:
-        <br />- user가 null이면 "사용자를 찾을 수 없습니다."
-        <br />- isActive가 false면 "비활성화된 사용자입니다."
-        <br />- 그 외에는 이름과 이메일을 표시합니다.
+        기대 결과: user 상태에 따라 3가지 메시지/프로필이 분기되어 표시됩니다.
       </p>
     </div>
   )
 }
 
+// ✅ 정답: 예외 케이스는 early return으로 먼저 처리, 정상 케이스가 함수 맨 마지막
 function UserProfile({ user }) {
-  // TODO 3-1: user가 null/undefined이면 "사용자를 찾을 수 없습니다." 메시지를 return하세요.
-  // HINT: if (!user) return <p>사용자를 찾을 수 없습니다.</p>
+  if (!user) {
+    return <p>사용자를 찾을 수 없습니다.</p>
+  }
 
-  // TODO 3-2: user.isActive가 false면 "비활성화된 사용자입니다." 메시지를 return하세요.
+  if (!user.isActive) {
+    return <p>비활성화된 사용자입니다.</p>
+  }
 
-  // TODO 3-3: 정상 케이스에서 user.name과 user.email을 표시하세요.
-  //   (예: <h4>{user.name}</h4><p>{user.email}</p>)
-  return <p style={{ color: 'var(--accent)' }}>TODO: UserProfile을 구현하세요.</p>
+  return (
+    <div>
+      <h4 style={{ margin: '0 0 4px' }}>{user.name}</h4>
+      <p style={{ fontSize: 14 }}>{user.email}</p>
+    </div>
+  )
 }
 
-// ─────────────────────────────────────────────
-// 문제 4: id key vs index key — 리스트 버그 체험
-// ─────────────────────────────────────────────
-// TodoItem은 자체적으로 checked 상태를 가집니다.
-// key를 index로 쓰면 항목이 추가/삭제될 때 체크 상태가 엉뚱한 항목에 남는 버그가 생깁니다.
-// key를 todo.id로 바꾸면 문제가 해결됩니다.
-// ─────────────────────────────────────────────
 function Problem4() {
   const [todos, setTodos] = useState([
     { id: 1, text: '운동하기' },
@@ -187,7 +168,7 @@ function Problem4() {
       <h3>문제 4: key를 올바르게 설정해서 체크 상태 버그 고치기</h3>
       <p>
         아래 목록의 체크박스 중 하나를 체크한 뒤, "맨 앞에 추가" 또는 "맨 앞 삭제" 버튼을 눌러 보세요.
-        지금은 체크 상태가 엉뚱한 항목으로 옮겨갑니다. key를 고쳐서 버그를 해결하세요.
+        key를 todo.id로 바꿔야 체크 상태가 올바른 항목에 유지됩니다.
       </p>
 
       <div className="toolbar">
@@ -196,15 +177,14 @@ function Problem4() {
       </div>
 
       <ul className="practice-list">
-        {/* TODO 4-1: 아래 map의 key를 index에서 todo.id로 바꾸세요. */}
-        {/* HINT: key={index}  →  key={todo.id} */}
-        {todos.map((todo, index) => (
-          <TodoItem key={index} todo={todo} />
+        {/* ✅ 정답: key={index} → key={todo.id} 로 교체해야 자체 state(checked)가 올바른 항목에 따라붙음 */}
+        {todos.map((todo) => (
+          <TodoItem key={todo.id} todo={todo} />
         ))}
       </ul>
 
       <p className="expected">
-        기대 결과: key를 todo.id로 바꾸면, 항목이 추가·삭제돼도 체크 상태가 원래 항목에 그대로 유지됩니다.
+        기대 결과: 항목 추가/삭제 시에도 체크 상태가 원래 항목에 그대로 유지됩니다.
       </p>
     </div>
   )

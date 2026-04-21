@@ -21,12 +21,6 @@ function Practice1() {
   )
 }
 
-// ─────────────────────────────────────────────
-// 문제 1: 단순 배열을 map으로 렌더링
-// ─────────────────────────────────────────────
-// 가장 기본적인 map 사용법을 연습합니다.
-// 문자열 배열을 <li> 태그로 변환해 <ul> 안에 뿌려 보세요.
-// ─────────────────────────────────────────────
 function Problem1() {
   const fruits = ['사과', '바나나', '오렌지', '포도', '딸기']
 
@@ -35,10 +29,11 @@ function Problem1() {
       <h3>문제 1: 과일 목록을 ul &gt; li로 렌더링</h3>
       <p>fruits 배열을 map으로 순회해서 li 요소를 만들어 보세요.</p>
 
-      {/* TODO 1-1: 아래 ul 안에 fruits를 map으로 렌더링하세요. */}
-      {/* HINT: key에는 index를 사용해도 OK (이 배열은 바뀌지 않으므로) */}
+      {/* ✅ 정답: fruits.map으로 각 과일을 li로 변환, index를 key로 사용 */}
       <ul className="practice-list">
-        {/* 여기에 map 코드를 작성하세요 */}
+        {fruits.map((fruit, index) => (
+          <li key={index}>{fruit}</li>
+        ))}
       </ul>
 
       <p className="expected">
@@ -48,12 +43,6 @@ function Problem1() {
   )
 }
 
-// ─────────────────────────────────────────────
-// 문제 2: 객체 배열을 map으로 렌더링 (id를 key로)
-// ─────────────────────────────────────────────
-// 실무에서 90% 사용하는 패턴입니다.
-// 각 항목의 여러 정보를 꺼내 쓰고, key는 반드시 id를 사용하세요.
-// ─────────────────────────────────────────────
 function Problem2() {
   const members = [
     { id: 101, name: '홍길동', role: '프론트엔드 개발자' },
@@ -67,11 +56,16 @@ function Problem2() {
       <h3>문제 2: 팀 멤버 목록 렌더링</h3>
       <p>members 배열을 map으로 순회해서, 이름과 역할을 화면에 표시하세요.</p>
 
-      {/* TODO 2-1: members.map으로 아래 div 안에 멤버 카드를 렌더링하세요. */}
-      {/* TODO 2-2: key에는 member.id를 사용하세요. */}
-      {/* HINT: <div className="practice-card"> 안에 이름(<strong>)과 역할(<span>)을 함께 표시해보세요. */}
-      <div>
-        {/* 여기에 map 코드를 작성하세요 */}
+      {/* ✅ 정답: key에는 member.id를 사용, 이름/역할을 카드 내부에 표시 */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {members.map((member) => (
+          <div key={member.id} className="practice-card">
+            <strong>{member.name}</strong>{' '}
+            <span style={{ color: 'var(--text)', fontSize: 13, marginLeft: 6 }}>
+              {member.role}
+            </span>
+          </div>
+        ))}
       </div>
 
       <p className="expected">
@@ -81,13 +75,6 @@ function Problem2() {
   )
 }
 
-// ─────────────────────────────────────────────
-// 문제 3: 컴포넌트로 분리하기
-// ─────────────────────────────────────────────
-// JSX가 복잡해지면 작은 컴포넌트로 쪼개는 것이 정석입니다.
-// ProductCard 컴포넌트는 이미 만들어져 있습니다.
-// (../components/practice1/ProductCard.jsx)
-// ─────────────────────────────────────────────
 function Problem3() {
   const products = [
     { id: 1, name: '노트북', price: 1200000, stock: 5 },
@@ -103,11 +90,11 @@ function Problem3() {
         products 배열을 map으로 순회해서 각 항목을 <code>ProductCard</code> 컴포넌트로 렌더링하세요.
       </p>
 
-      {/* TODO 3-1: products.map으로 ProductCard를 렌더링하세요. */}
-      {/* TODO 3-2: product 객체를 prop으로 넘기고, key는 product.id를 사용하세요. */}
-      {/* HINT: <ProductCard key={...} product={...} /> 형태 */}
-      <div>
-        {/* 여기에 map 코드를 작성하세요 */}
+      {/* ✅ 정답: map 안에서 ProductCard에 product를 prop으로 넘기고 key는 product.id */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {products.map((product) => (
+          <ProductCard key={product.id} product={product} />
+        ))}
       </div>
 
       <p className="expected">
@@ -117,11 +104,6 @@ function Problem3() {
   )
 }
 
-// ─────────────────────────────────────────────
-// 문제 4: 조건부 렌더링과 함께
-// ─────────────────────────────────────────────
-// active 값이 true인 사용자에게만 "활성" 뱃지를 표시해 보세요.
-// ─────────────────────────────────────────────
 function Problem4() {
   const users = [
     { id: 1, name: '홍길동', active: true },
@@ -135,11 +117,16 @@ function Problem4() {
       <h3>문제 4: 활성 사용자에게만 뱃지 표시</h3>
       <p>map으로 사용자 목록을 렌더링하되, <code>active</code>가 true인 사용자에게만 "활성" 뱃지를 보여주세요.</p>
 
-      {/* TODO 4-1: users.map으로 li 요소들을 렌더링하세요. key는 user.id */}
-      {/* TODO 4-2: user.active가 true일 때만 <span className="badge">활성</span>을 표시하세요. */}
-      {/* HINT: {user.active && <span className="badge">활성</span>} 처럼 && 연산자를 사용합니다. */}
+      {/* ✅ 정답: user.active일 때만 && 연산자로 뱃지 렌더링 */}
       <ul className="practice-list">
-        {/* 여기에 map 코드를 작성하세요 */}
+        {users.map((user) => (
+          <li key={user.id}>
+            <span>
+              {user.name}
+              {user.active && <span className="badge">활성</span>}
+            </span>
+          </li>
+        ))}
       </ul>
 
       <p className="expected">
@@ -149,11 +136,6 @@ function Problem4() {
   )
 }
 
-// ─────────────────────────────────────────────
-// 문제 5: 중첩 배열 렌더링
-// ─────────────────────────────────────────────
-// 배열 안에 배열이 있을 때는 map 안에 또 다른 map을 사용합니다.
-// ─────────────────────────────────────────────
 function Problem5() {
   const categories = [
     { id: 1, name: '과일', items: ['사과', '바나나', '오렌지'] },
@@ -168,11 +150,18 @@ function Problem5() {
         바깥쪽 map으로 카테고리를, 안쪽 map으로 각 카테고리의 items를 렌더링하세요.
       </p>
 
-      {/* TODO 5-1: categories.map으로 각 카테고리 블록을 만들고, h4에 카테고리 이름을 표시하세요. */}
-      {/* TODO 5-2: 각 카테고리 안에서 items.map으로 li들을 렌더링하세요. */}
-      {/* HINT: 바깥쪽 key는 category.id, 안쪽 key는 index 또는 item 문자열을 써도 OK */}
-      <div>
-        {/* 여기에 중첩 map 코드를 작성하세요 */}
+      {/* ✅ 정답: categories를 map으로 순회하고 내부에서 다시 items를 map */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {categories.map((category) => (
+          <div key={category.id} className="practice-card">
+            <h4 style={{ margin: '0 0 6px' }}>{category.name}</h4>
+            <ul style={{ margin: 0, paddingLeft: 20 }}>
+              {category.items.map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
 
       <p className="expected">

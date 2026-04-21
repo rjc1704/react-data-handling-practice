@@ -17,18 +17,12 @@ function Practice13() {
   )
 }
 
-// ─────────────────────────────────────────────
-// 문제 1: 파일 하나 선택하고 정보 표시
-// ─────────────────────────────────────────────
-// 파일 input의 값은 e.target.value가 아닌 e.target.files[0] 입니다.
-// File 객체의 name / size / type 속성을 화면에 표시하세요.
-// ─────────────────────────────────────────────
 function Problem1() {
   const [file, setFile] = useState(null)
 
+  // ✅ 정답: e.target.value 아님! e.target.files[0]
   function handleChange(e) {
-    // TODO 1-1: e.target.files[0]을 꺼내 setFile에 저장하세요.
-    //   ⚠️ value가 아니라 files[0] 입니다.
+    setFile(e.target.files[0] ?? null)
   }
 
   return (
@@ -56,13 +50,7 @@ function Problem1() {
   )
 }
 
-// ─────────────────────────────────────────────
-// 문제 2: 파일 타입/크기 검증 + accept
-// ─────────────────────────────────────────────
-// accept 속성은 파일 선택창만 필터링할 뿐, 코드로도 검증해야 합니다.
-// 이미지가 아니거나 5MB를 초과하면 에러 메시지를 표시하세요.
-// ─────────────────────────────────────────────
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024 // 5MB
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024
 
 function Problem2() {
   const [image, setImage] = useState(null)
@@ -76,14 +64,18 @@ function Problem2() {
     setPreviewUrl('')
     if (!selected) return
 
-    // TODO 2-1: selected.type이 'image/'로 시작하지 않으면
-    //   setError('이미지 파일만 업로드 가능해요') 후 return 하세요.
-    //   HINT: selected.type.startsWith('image/')
+    // ✅ 정답: MIME 타입 접두사로 이미지 여부 확인
+    if (!selected.type.startsWith('image/')) {
+      setError('이미지 파일만 업로드 가능해요')
+      return
+    }
 
-    // TODO 2-2: selected.size가 MAX_IMAGE_SIZE를 초과하면
-    //   setError('5MB 이하만 가능해요') 후 return 하세요.
+    // ✅ 정답: 크기 제한 (5MB)
+    if (selected.size > MAX_IMAGE_SIZE) {
+      setError('5MB 이하만 가능해요')
+      return
+    }
 
-    // 통과하면 상태에 저장 + 미리보기 URL 생성
     setImage(selected)
     setPreviewUrl(URL.createObjectURL(selected))
   }
@@ -91,13 +83,10 @@ function Problem2() {
   return (
     <div className="exercise">
       <h3>문제 2: 이미지만 · 5MB 이하만 받기</h3>
-      <p>
-        이미지가 아닌 파일 또는 5MB를 넘는 파일을 선택하면 빨간 에러 문구가 뜨고,
-        통과한 경우엔 미리보기가 보여야 합니다.
-      </p>
+      <p>이미지가 아닌 파일 또는 5MB를 넘는 파일은 거부하고, 통과하면 미리보기를 표시합니다.</p>
 
-      {/* TODO 2-3: input에 accept="image/*" 속성을 추가해 이미지만 필터링하세요. */}
-      <input type="file" onChange={handleChange} />
+      {/* ✅ 정답: accept로 파일 선택창 필터링 */}
+      <input type="file" accept="image/*" onChange={handleChange} />
 
       {error && (
         <p style={{ color: 'crimson', marginTop: 8, fontSize: 13 }}>⚠️ {error}</p>
@@ -123,33 +112,28 @@ function Problem2() {
   )
 }
 
-// ─────────────────────────────────────────────
-// 문제 3: 여러 파일 선택 + 삭제
-// ─────────────────────────────────────────────
-// multiple 속성으로 여러 파일을 받고, FileList를 Array.from으로 배열로 바꿔야 map/filter가 가능합니다.
-// ─────────────────────────────────────────────
 function Problem3() {
   const [files, setFiles] = useState([])
 
+  // ✅ 정답: FileList → Array.from으로 진짜 배열
   function handleChange(e) {
-    // TODO 3-1: e.target.files(FileList)를 Array.from으로 진짜 배열로 변환한 뒤 setFiles에 저장하세요.
-    //   HINT: Array.from(e.target.files)
+    setFiles(Array.from(e.target.files))
   }
 
+  // ✅ 정답: filter로 해당 index 제거
   function removeAt(index) {
-    // TODO 3-2: files에서 index 번째 요소를 제거한 새 배열을 만들어 setFiles에 저장하세요.
-    //   HINT: files.filter((_, i) => i !== index)
+    setFiles(files.filter((_, i) => i !== index))
   }
 
   return (
     <div className="exercise">
       <h3>문제 3: 여러 파일 선택 후 개별 삭제</h3>
       <p>
-        <code>multiple</code> 속성을 붙여 여러 파일을 한 번에 선택하고, 각 항목 옆 "❌" 버튼으로 삭제할 수 있게 만드세요.
+        <code>multiple</code>로 여러 파일을 한 번에 선택하고, ❌ 버튼으로 개별 삭제합니다.
       </p>
 
-      {/* TODO 3-3: input에 multiple 속성을 추가하세요. */}
-      <input type="file" onChange={handleChange} />
+      {/* ✅ 정답: multiple 속성 */}
+      <input type="file" multiple onChange={handleChange} />
 
       <ul className="practice-list" style={{ marginTop: 12 }}>
         {files.map((file, index) => (
@@ -172,39 +156,28 @@ function Problem3() {
   )
 }
 
-// ─────────────────────────────────────────────
-// 문제 4: FormData 조립 + 전송 준비
-// ─────────────────────────────────────────────
-// 파일을 업로드할 땐 JSON이 아닌 FormData를 씁니다.
-// 이 실습에선 실제 업로드 대신, FormData에 담긴 엔트리를 화면에 나열해서 내용을 확인합니다.
-// (실무: fetch(url, { method: 'POST', body: formData }) — Content-Type 헤더는 금지!)
-// ─────────────────────────────────────────────
 function Problem4() {
   const [file, setFile] = useState(null)
   const [description, setDescription] = useState('')
   const [formDataEntries, setFormDataEntries] = useState([])
 
+  // ✅ 정답: FormData에 append, entries()를 배열로 변환해 표시
+  //   실무: fetch(url, { method: 'POST', body: formData })
+  //   ⚠️ Content-Type 헤더는 절대 지정하지 마세요! FormData가 자동 설정합니다.
   function handleSubmit(e) {
     e.preventDefault()
 
-    // TODO 4-1: FormData 인스턴스를 만드세요.
-    //   const formData = new FormData()
-    // TODO 4-2: formData.append('file', file)로 파일을 추가하세요.
-    // TODO 4-3: formData.append('description', description)로 설명을 추가하세요.
-    // TODO 4-4: [...formData.entries()]를 만들어 setFormDataEntries에 저장하세요.
-    //   (key, value 쌍이 배열 형태로 담깁니다)
-    //
-    // 💡 실무에선 여기서 바로:
-    //   await fetch('/api/upload', { method: 'POST', body: formData })
-    //   ⚠️ Content-Type 헤더를 직접 지정하지 마세요. FormData가 자동 설정합니다.
+    const formData = new FormData()
+    formData.append('file', file)
+    formData.append('description', description)
+
+    setFormDataEntries([...formData.entries()])
   }
 
   return (
     <div className="exercise">
       <h3>문제 4: FormData에 파일 + 텍스트 담기</h3>
-      <p>
-        파일 + 설명을 한 번에 FormData로 조립해서, 어떤 엔트리가 포함되는지 확인하세요.
-      </p>
+      <p>파일 + 설명을 FormData로 조립해서, 어떤 엔트리가 포함되는지 확인하세요.</p>
 
       <form
         onSubmit={handleSubmit}
@@ -243,7 +216,7 @@ function Problem4() {
       )}
 
       <p className="expected">
-        기대 결과: "FormData 만들기" 클릭 시 file(파일 정보)과 description(텍스트) 두 엔트리가 나열됩니다.
+        기대 결과: "FormData 만들기" 클릭 시 file과 description 두 엔트리가 나열됩니다.
       </p>
     </div>
   )
