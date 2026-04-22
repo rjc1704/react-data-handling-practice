@@ -6,7 +6,7 @@ function Practice17() {
     <div className="page">
       <h1>실습 17: Context API로 전역 상태 다루기</h1>
       <p className="page-subtitle">
-        챕터 5-1~5-4. Props Drilling · Context · State 결합 · 파일 분리 학습 후
+        챕터 5-1~5-4. Props Drilling · Context 기본 사용법 · Custom Provider 패턴 · 상태 관리의 역사 학습 후
       </p>
 
       <Problem1 />
