@@ -6,7 +6,7 @@ function Practice17() {
     <div className="page">
       <h1>실습 17: Context API로 전역 상태 다루기</h1>
       <p className="page-subtitle">
-        챕터 5-1~5-4. Props Drilling · Context · State 결합 · 파일 분리 학습 후
+        챕터 5-1~5-4. Props Drilling · Context 기본 사용법 · Custom Provider 패턴 · 상태 관리의 역사 학습 후
       </p>
 
       <Problem1 />
@@ -24,6 +24,11 @@ function Practice17() {
 // Problem1 → Layout → Sidebar → UserBadge 3단계 구조에서,
 // 지금은 user를 props로 계속 내려주고 있습니다. Context로 바꿔서
 // 중간 컴포넌트(Layout, Sidebar)가 user를 모르게 만드세요.
+//
+// 교안 5-2 "Context 사용의 3단계" 복습:
+//   1) createContext  → 방송국 만들기
+//   2) Provider       → 방송 송출 (value에 데이터 담기)
+//   3) useContext     → 수신 (데이터 읽기)
 // ─────────────────────────────────────────────
 
 // TODO 1-1: createContext(null)로 UserContext를 만드세요.
@@ -93,12 +98,13 @@ function UserBadge({ user }) {
 // ─────────────────────────────────────────────
 // 문제 2: Context value에 State + 업데이트 함수 함께 제공
 // ─────────────────────────────────────────────
+// 교안 5-2 "꿀팁: 객체로 여러 값 묶어 전달" 연습입니다.
 // value에는 단일 값뿐 아니라 객체({ theme, toggleTheme })를 넣어
 // 자식 컴포넌트가 상태 읽기 + 업데이트 함수 모두 사용할 수 있게 하세요.
 // ─────────────────────────────────────────────
 
 // TODO 2-1: createContext(null)로 ThemeContext를 만드세요.
-const ThemeContext = createContext(null)
+//   HINT: const ThemeContext = createContext(null)
 
 function Problem2() {
   const [theme, setTheme] = useState('light')
